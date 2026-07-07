@@ -96,13 +96,21 @@ function buildTaskItem(task) {
   li.draggable = true;
   li.dataset.id = task.id;
 
+  const main = document.createElement("div");
+  main.className = "task-main";
+
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
+  checkbox.title = "Mark as done";
   checkbox.addEventListener("change", () => completeTask(task.id));
 
   const text = document.createElement("span");
   text.className = "task-text";
   text.textContent = task.text;
+
+  const noteBtn = document.createElement("button");
+  noteBtn.className = "note-btn";
+  noteBtn.textContent = "✎";
 
   const del = document.createElement("button");
   del.className = "del-btn";
@@ -110,9 +118,67 @@ function buildTaskItem(task) {
   del.title = "Delete";
   del.addEventListener("click", () => deleteTask(task.id));
 
-  li.appendChild(checkbox);
-  li.appendChild(text);
-  li.appendChild(del);
+  main.appendChild(checkbox);
+  main.appendChild(text);
+  main.appendChild(noteBtn);
+  main.appendChild(del);
+
+  // Inline note: a collapsed preview and an editable textarea.
+  const noteWrap = document.createElement("div");
+  noteWrap.className = "task-note";
+
+  const preview = document.createElement("div");
+  preview.className = "note-preview";
+
+  const textarea = document.createElement("textarea");
+  textarea.className = "note-input";
+  textarea.placeholder = "Add a note…";
+  textarea.rows = 2;
+  textarea.maxLength = 500;
+  textarea.value = task.note || "";
+
+  noteWrap.appendChild(preview);
+  noteWrap.appendChild(textarea);
+
+  const syncNoteUI = () => {
+    const value = textarea.value;
+    const hasNote = value.trim().length > 0;
+    const open = noteWrap.classList.contains("open");
+    preview.textContent = value;
+    preview.style.display = !open && hasNote ? "block" : "none";
+    textarea.style.display = open ? "block" : "none";
+    noteBtn.classList.toggle("has-note", hasNote);
+    noteBtn.title = hasNote ? "Edit note" : "Add note";
+  };
+
+  const openNote = () => {
+    noteWrap.classList.add("open");
+    syncNoteUI();
+    textarea.focus();
+  };
+
+  noteBtn.addEventListener("click", openNote);
+  preview.addEventListener("click", openNote);
+
+  // Disable dragging while typing so text selection works inside the note.
+  textarea.addEventListener("focus", () => {
+    li.draggable = false;
+  });
+  textarea.addEventListener("blur", () => {
+    li.draggable = true;
+    noteWrap.classList.remove("open");
+    syncNoteUI();
+  });
+  textarea.addEventListener("input", () => {
+    task.note = textarea.value;
+    noteBtn.classList.toggle("has-note", textarea.value.trim().length > 0);
+    save();
+  });
+
+  syncNoteUI();
+
+  li.appendChild(main);
+  li.appendChild(noteWrap);
 
   li.addEventListener("dragstart", (e) => {
     li.classList.add("dragging");
@@ -185,7 +251,7 @@ function addTask(text, priority) {
   const trimmed = text.trim();
   if (!trimmed) return;
   const maxOrder = tasksForPriority(priority).length;
-  state.tasks.push({ id: uid(), text: trimmed, priority, order: maxOrder });
+  state.tasks.push({ id: uid(), text: trimmed, priority, order: maxOrder, note: "" });
   save();
   renderTasks();
 }
@@ -204,6 +270,7 @@ function completeTask(id) {
     id: task.id,
     text: task.text,
     priority: task.priority,
+    note: task.note || "",
     completedAt: new Date().toISOString(),
   });
   save();
@@ -233,6 +300,9 @@ function renderDone() {
     const li = document.createElement("li");
     li.className = "done-item";
 
+    const row = document.createElement("div");
+    row.className = "done-main";
+
     const check = document.createElement("span");
     check.className = "check";
     check.textContent = "✓";
@@ -245,9 +315,18 @@ function renderDone() {
     date.className = "done-date";
     date.textContent = formatDoneDate(item.completedAt);
 
-    li.appendChild(check);
-    li.appendChild(text);
-    li.appendChild(date);
+    row.appendChild(check);
+    row.appendChild(text);
+    row.appendChild(date);
+    li.appendChild(row);
+
+    if (item.note && item.note.trim()) {
+      const note = document.createElement("div");
+      note.className = "done-note";
+      note.textContent = item.note;
+      li.appendChild(note);
+    }
+
     els.doneList.appendChild(li);
   });
 }

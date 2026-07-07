@@ -155,13 +155,19 @@ h1#dayGreeting {
 
 .task-item {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 10px;
   cursor: grab;
+}
+
+.task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .task-item.dragging {
@@ -199,6 +205,64 @@ h1#dayGreeting {
 
 .del-btn:hover {
   color: var(--high);
+}
+
+.task-item .note-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 4px;
+  opacity: 0;
+  transition: opacity 0.1s, color 0.1s;
+}
+
+.task-item:hover .note-btn {
+  opacity: 1;
+}
+
+.note-btn:hover {
+  color: var(--accent);
+}
+
+.note-btn.has-note {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.task-note {
+  padding-left: 24px;
+}
+
+.note-preview {
+  display: none;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+}
+
+.note-input {
+  display: none;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 8px;
+  resize: vertical;
+  outline: none;
+}
+
+.note-input:focus {
+  border-color: var(--accent);
 }
 
 footer {
@@ -273,16 +337,31 @@ footer {
 
 .done-item {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
   padding: 6px 4px;
   font-size: 13px;
   color: var(--text-dim);
   border-bottom: 1px solid var(--border);
 }
 
+.done-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .done-item .check {
   color: var(--low);
+}
+
+.done-note {
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .done-item .done-text {
@@ -301,6 +380,10 @@ footer {
   color: var(--text-dim);
   font-size: 13px;
   font-style: italic;
+}
+
+.empty-hint.hidden {
+  display: none;
 }
 
 @media (max-width: 700px) {
