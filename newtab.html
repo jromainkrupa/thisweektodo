@@ -13,15 +13,27 @@
         <span id="weekRange" class="week-range"></span>
       </div>
       <form id="addForm" class="add-row" autocomplete="off">
-        <input id="taskInput" type="text" placeholder="Add a task, hit Enter…" maxlength="140" />
+        <textarea id="taskInput" rows="1" placeholder="Add a task, hit Enter… (paste multiple lines to add many)" maxlength="2000"></textarea>
         <select id="prioritySelect" title="Priority">
           <option value="high">High</option>
           <option value="med" selected>Med</option>
           <option value="low">Low</option>
         </select>
+        <select id="costSelect" title="Time cost">
+          <option value="">Size…</option>
+          <option value="quick">2 min</option>
+          <option value="medium">15 min</option>
+          <option value="big">Big</option>
+        </select>
         <button type="submit">Add</button>
       </form>
+      <div class="toolbar">
+        <button id="pickOneBtn" class="pick-btn" type="button">🎲 Pick one for me</button>
+        <span class="toolbar-hint">Shift+Enter for a new line · paste a list to brain-dump</span>
+      </div>
     </header>
+
+    <div id="nudgeBanner" class="nudge hidden"></div>
 
     <main class="columns">
       <section class="column" data-priority="high">
@@ -39,20 +51,41 @@
     </main>
 
     <footer>
-      <button id="toggleDone" class="done-toggle">
-        Did Do <span id="doneCount" class="count-badge">0</span>
-        <span id="toggleArrow">▾</span>
-      </button>
+      <div class="footer-row">
+        <button id="toggleDone" class="done-toggle" type="button">
+          Did Do <span id="doneCount" class="count-badge">0</span>
+          <span id="toggleArrow">▾</span>
+        </button>
+        <span id="momentum" class="momentum hidden"></span>
+        <div class="footer-right">
+          <button id="soundToggle" class="text-btn" type="button" title="Toggle completion sound">🔈 Sound: off</button>
+          <button id="toggleLater" class="done-toggle" type="button">
+            Later <span id="laterCount" class="count-badge">0</span>
+            <span id="laterArrow">▾</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="laterSection" class="done-section hidden">
+        <div class="done-header">
+          <span>Snoozed for later — they'll come back on their own</span>
+        </div>
+        <ul id="laterList" class="later-list"></ul>
+        <p id="laterEmpty" class="empty-hint">Nothing snoozed. Snooze a task instead of deleting it.</p>
+      </div>
+
       <div id="doneSection" class="done-section hidden">
         <div class="done-header">
           <span>Things you actually did — keep the receipts</span>
-          <button id="clearDone" class="text-btn">Clear log</button>
+          <button id="clearDone" class="text-btn" type="button">Clear log</button>
         </div>
         <ul id="doneList" class="done-list"></ul>
         <p id="doneEmpty" class="empty-hint hidden">Nothing checked off yet. It'll show up here.</p>
       </div>
     </footer>
   </div>
+
+  <div id="undoToast" class="undo-toast" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

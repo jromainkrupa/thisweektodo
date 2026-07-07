@@ -59,7 +59,7 @@ h1#dayGreeting {
   gap: 8px;
 }
 
-.add-row input[type="text"] {
+.add-row textarea#taskInput {
   flex: 1;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -67,10 +67,15 @@ h1#dayGreeting {
   padding: 12px 14px;
   border-radius: 10px;
   font-size: 15px;
+  font-family: inherit;
+  line-height: 1.4;
   outline: none;
+  resize: none;
+  min-height: 44px;
+  max-height: 160px;
 }
 
-.add-row input[type="text"]:focus {
+.add-row textarea#taskInput:focus {
   border-color: var(--accent);
 }
 
@@ -184,7 +189,10 @@ h1#dayGreeting {
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
-  word-break: break-word;
+  /* break-word (not break-all/word-break) so the flex min-content stays the
+     longest word, not one character — otherwise the always-present age/cost
+     chips and hover buttons squeeze the text column to a single vertical char. */
+  overflow-wrap: break-word;
 }
 
 .task-item .del-btn {
@@ -227,7 +235,8 @@ h1#dayGreeting {
   color: var(--accent);
 }
 
-.note-btn.has-note {
+.task-item .note-btn.has-note {
+  display: inline-block;
   opacity: 1;
   color: var(--accent);
 }
@@ -386,8 +395,458 @@ footer {
   display: none;
 }
 
+/* ---- Toolbar (pick one for me + hint) ---- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pick-btn {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.1s, filter 0.1s;
+}
+
+.pick-btn:hover {
+  border-color: var(--accent);
+  filter: brightness(1.08);
+}
+
+.toolbar-hint {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* ---- On-open nudge banner ---- */
+.nudge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(124, 158, 255, 0.14), rgba(124, 158, 255, 0.04));
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.nudge.hidden {
+  display: none;
+}
+
+.nudge input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.nudge-label {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.nudge-text {
+  flex: 1;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.nudge-dismiss {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+}
+
+.nudge-dismiss:hover {
+  color: var(--text);
+}
+
+/* ---- Stale-task decay ---- */
+.task-item.stale-1 {
+  opacity: 0.68;
+  filter: saturate(0.8);
+}
+
+.task-item.stale-2 {
+  opacity: 0.44;
+  filter: saturate(0.5) grayscale(0.25);
+}
+
+.task-item.stale-1:hover,
+.task-item.stale-2:hover {
+  opacity: 1;
+  filter: none;
+}
+
+/* ---- Age indicator ---- */
+.age-tag {
+  font-size: 10px;
+  color: var(--text-dim);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* ---- Time-cost badge ---- */
+.cost-badge {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  background: var(--panel);
+  color: var(--text-dim);
+  white-space: nowrap;
+  align-self: center;
+  transition: opacity 0.1s;
+}
+
+.cost-badge.unset {
+  display: none;
+  color: var(--text-dim);
+}
+
+.task-item:hover .cost-badge.unset {
+  display: inline-block;
+  opacity: 0.7;
+}
+
+.cost-badge.cost-quick {
+  color: var(--low);
+  border-color: var(--low);
+}
+
+.cost-badge.cost-medium {
+  color: var(--med);
+  border-color: var(--med);
+}
+
+.cost-badge.cost-big {
+  color: var(--high);
+  border-color: var(--high);
+}
+
+/* ---- Task row buttons (break-down + snooze), hover-revealed ---- */
+.task-item .icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+  /* display:none (not opacity:0) so hidden buttons reserve no width — otherwise
+     four hidden buttons crush the flexible task text in narrow columns. */
+  display: none;
+  transition: color 0.1s;
+}
+
+.task-item:hover .icon-btn {
+  display: inline-block;
+}
+
+.task-item .icon-btn:hover {
+  color: var(--accent);
+}
+
+/* ---- Snooze inline options ---- */
+.snooze-row {
+  display: flex;
+  gap: 6px;
+  padding-left: 24px;
+  flex-wrap: wrap;
+}
+
+.snooze-row.hidden {
+  display: none;
+}
+
+.snooze-opt {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.snooze-opt:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* ---- Subtasks / break-down ---- */
+.subtasks {
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.subtask-progress {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.subtask-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.subtask-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.subtask-list input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.subtask-text {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.subtask-text.done {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.subtask-del {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 3px;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.subtask-list li:hover .subtask-del {
+  opacity: 1;
+}
+
+.subtask-del:hover {
+  color: var(--high);
+}
+
+.subtask-add {
+  display: none;
+}
+
+.subtask-add.open {
+  display: block;
+}
+
+.subtask-input {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 8px;
+  outline: none;
+}
+
+.subtask-input:focus {
+  border-color: var(--accent);
+}
+
+/* ---- Column overflow control ---- */
+.overflow-row {
+  list-style: none;
+}
+
+.overflow-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 2px;
+  text-decoration: underline;
+}
+
+.overflow-btn:hover {
+  color: var(--text);
+}
+
+/* ---- Pick-one highlight ---- */
+.task-item.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  animation: pickPulse 0.6s ease-in-out 2;
+}
+
+@keyframes pickPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 158, 255, 0.0); }
+  50% { box-shadow: 0 0 0 6px rgba(124, 158, 255, 0.25); }
+}
+
+/* ---- Footer layout, momentum, sound ---- */
+.footer-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.momentum {
+  font-size: 13px;
+  color: var(--med);
+  font-weight: 600;
+}
+
+.momentum.hidden {
+  display: none;
+}
+
+/* ---- Later section ---- */
+.later-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.later-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 4px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.later-text {
+  flex: 1;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.later-when {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ---- Undo / flash toast ---- */
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 50;
+}
+
+.undo-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.undo-btn {
+  background: var(--accent);
+  color: #10131a;
+  border: none;
+  border-radius: 7px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.undo-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* ---- Micro-celebration confetti ---- */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 60;
+  animation: confettiPop 0.7s ease-out forwards;
+}
+
+@keyframes confettiPop {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+  .task-item.picked {
+    animation: none;
+  }
+}
+
 @media (max-width: 700px) {
   .columns {
     grid-template-columns: 1fr;
+  }
+  .footer-right {
+    margin-left: 0;
   }
 }
