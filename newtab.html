@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>This Week</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-row">
+        <h1 id="dayGreeting"></h1>
+        <span id="weekRange" class="week-range"></span>
+      </div>
+      <form id="addForm" class="add-row" autocomplete="off">
+        <input id="taskInput" type="text" placeholder="Add a task, hit Enter…" maxlength="140" />
+        <select id="prioritySelect" title="Priority">
+          <option value="high">High</option>
+          <option value="med" selected>Med</option>
+          <option value="low">Low</option>
+        </select>
+        <button type="submit">Add</button>
+      </form>
+    </header>
+
+    <main class="columns">
+      <section class="column" data-priority="high">
+        <h2><span class="dot dot-high"></span>High</h2>
+        <ul class="task-list" id="list-high"></ul>
+      </section>
+      <section class="column" data-priority="med">
+        <h2><span class="dot dot-med"></span>Medium</h2>
+        <ul class="task-list" id="list-med"></ul>
+      </section>
+      <section class="column" data-priority="low">
+        <h2><span class="dot dot-low"></span>Low</h2>
+        <ul class="task-list" id="list-low"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <button id="toggleDone" class="done-toggle">
+        Did Do <span id="doneCount" class="count-badge">0</span>
+        <span id="toggleArrow">▾</span>
+      </button>
+      <div id="doneSection" class="done-section hidden">
+        <div class="done-header">
+          <span>Things you actually did — keep the receipts</span>
+          <button id="clearDone" class="text-btn">Clear log</button>
+        </div>
+        <ul id="doneList" class="done-list"></ul>
+        <p id="doneEmpty" class="empty-hint hidden">Nothing checked off yet. It'll show up here.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

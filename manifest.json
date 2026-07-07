@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "This Week — Priority Todo",
+  "version": "1.0.0",
+  "description": "A dead-simple weekly priority todo list that opens on every new tab, with a persistent 'Did Do' log.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage"]
+}
